@@ -1,0 +1,9 @@
+# Python 3.10+ 推荐
+pymupdf>=1.24.0
+rapidocr-onnxruntime>=1.3.0
+pyyaml>=6.0
+openai>=1.40.0
+tqdm>=4.66.0
+opencc-python-reimplemented>=0.1.7
+neo4j>=5.14.0
+pytest>=8.0.0

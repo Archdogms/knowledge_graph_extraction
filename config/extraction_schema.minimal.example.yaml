@@ -1,0 +1,31 @@
+# 最小自定义抽取 schema 示例（任意领域）
+# 用法二选一：
+#   - 写入 prompts YAML 顶层 extraction_schema: 块；或
+#   - 主配置 llm.schema_file: "config/extraction_schema.minimal.example.yaml"
+#
+# 须与 llm.prompt_entity 中声明的 ai_grade_type / ai_grade_label 字面量完全一致。
+
+extraction_schema:
+  ai_classification_hierarchy:
+    "知识图谱-实体类":
+      - "概念"
+      - "人物"
+      - "机构"
+      - "作品"
+  ai_layer_by_label:
+    "知识图谱-实体类": "通用层"
+  official_classification_hierarchy: {}
+  ai_to_official_mapping:
+    "概念": []
+    "人物": []
+    "机构": []
+    "作品": []
+  valid_relation_groups:
+    - 从属分类
+    - 关联
+    - 属性
+  vague_relation_terms:
+    - 相关
+    - 有关
+  relation_group_hints: {}
+  denylist_entity_names: []

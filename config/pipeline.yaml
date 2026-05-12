@@ -1,0 +1,86 @@
+# =============================================================================
+# 知识图谱抽取流水线 — 唯一配置文件说明
+# -----------------------------------------------------------------------------
+# 1. 默认 `python -m knowledge_graph_extraction` 直接读取本文件；按注释改值即可运行。
+# 2. 所有敏感信息（API Key、数据库密码）可明文写在本文件；不要使用环境变量。
+# 3. 标准 JSON 不能写注释，故用 YAML，方便逐行说明每个键。
+# 4. 若担心误提交密钥，可复制为 local.yaml（已在 .gitignore）并用 --config 指向该文件。
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# workspace — 工作区根目录
+# -----------------------------------------------------------------------------
+# 含义：所有「相对路径」都以这个目录为基准拼接成绝对路径。
+# 写法：
+#   - 相对路径：相对于本包 knowledge_graph_extraction 目录，例如 "workspace"
+#     即 knowledge_graph_extraction/workspace/ 文件夹。
+#   - 绝对路径：例如 "D:/我的数据/kg_workspace"（Windows）或 "/home/me/kg"（Linux）。
+# -----------------------------------------------------------------------------
+workspace: "workspace"  # 工作区目录名（相对本包）或改为你的绝对路径字符串
+
+# -----------------------------------------------------------------------------
+# paths — 工作区内的子目录布局（除 extra_text_dirs 外均为字符串路径）
+# -----------------------------------------------------------------------------
+paths:
+  pdf_input: "input_pdfs"  # 待 OCR 的 PDF 放入此子目录；仓库自带测试样例见「风景园林工程.pdf」
+  ocr_output: "ocr_raw"  # OCR 输出的 .txt 目录（相对 workspace）
+  # extra_text_dirs：额外语料目录名列表；每项相对 workspace，递归收集 .md/.txt
+  extra_text_dirs: []  # 例：["notes"] 表示 workspace/notes/
+  corpus: "data/corpus"  # 统一语料 .md 与 corpus_index.json（相对 workspace）
+  database: "data/database"  # 可选：entity_anchors.json（或旧名 cultural_anchors.json）等
+  qwen_output: "output/qwen_extraction"  # LLM 分块输出与 merged_*.json（相对 workspace）
+
+# -----------------------------------------------------------------------------
+# ocr — PDF 转图片再 OCR 的参数
+# -----------------------------------------------------------------------------
+ocr:
+  dpi: 300  # PDF 转图分辨率，常用 300
+  skip_existing: true  # true=已有合格 txt 则跳过该 PDF
+  min_cjk_chars: 50  # 少于该汉字数认为 OCR 失败、不写文件
+  workers: 4  # 并行 OCR 进程数；1=逐页单进程（默认）。>1 时用多进程，每进程各加载一份 RapidOCR，CPU 吃满但内存约随 workers 倍增，建议 2～4
+  # max_pages: 30  # 可选；仅处理前 N 页（调试/试跑），省略则全书
+
+# -----------------------------------------------------------------------------
+# corpus — 从 OCR 文本 / 额外目录生成统一语料
+# -----------------------------------------------------------------------------
+corpus:
+  min_chars: 200  # 源文件至少多少字符才进语料
+  default_source_tag: "pipeline_ocr"  # 写入 md 元数据的来源标签
+
+# -----------------------------------------------------------------------------
+# llm — 大模型（阿里云 DashScope 兼容 OpenAI 接口）抽取实体与关系
+# -----------------------------------------------------------------------------
+# 以下全部明文填写；不要设置任何环境变量。
+llm:
+  api_key: "sk-132d9016f2c24777af2771af2a835455"  # DashScope API Key
+  base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"  # 兼容 OpenAI 的接口根 URL
+  qwen_model: "qwen3.6-plus"  # 模型名，以百炼控制台为准（兼容 OpenAI 接口）
+  enable_thinking: false  # DashScope Qwen3：true=深度思考（慢）；false=关闭（推荐抽取，需显式传参）
+  chunk_size: 800  # 每段最大字符数
+  max_threads: 8  # 并发线程数（多文件并行）
+  max_retries: 5  # 请求失败时的最大重试次数
+  retry_delay: 2  # 重试基础间隔（秒），会指数退避
+  demo: false  # true=试跑少量文本，验证 Key 与流程
+  # prompts_file：相对本包目录，默认 config/prompts.yaml（两条 system prompt）；改为 "" 则仅用内建南海模板、不读外置文件。
+  prompts_file: "config/prompts.yaml"
+  # schema_file：可选。单独 YAML，内含 extraction_schema 块或顶层 ai_classification_hierarchy 等字段；若配置则覆盖 prompts_file 里的 extraction_schema。
+  schema_file: ""
+  # use_builtin_extraction_schema：true 且无自定义 schema 时使用内建南海/国标枚举；false 时必须提供 extraction_schema（来自 prompts 或 schema_file）。
+  use_builtin_extraction_schema: true
+  # corpus_descriptor：写入 User 侧「语料来源」话术；默认对齐本包《风景园林工程》PDF/OCR 集成测语料。
+  corpus_descriptor: "《风景园林工程》本科教材"
+  # prompt_entity / prompt_relation：一般留空，由 prompts_file 提供；
+  prompt_entity: ""
+  prompt_relation: ""
+
+# -----------------------------------------------------------------------------
+# neo4j — 图数据库导入（Bolt 协议）
+# -----------------------------------------------------------------------------
+# 以下全部明文填写；不要使用 NEO4J_PASSWORD 等环境变量。
+neo4j:
+  enabled: true  # true 才执行 Neo4j 导入步骤
+  uri: "bolt://127.0.0.1:7687"  # Bolt 地址
+  user: "neo4j"  # 数据库用户名
+  password: "ms781125"  # 数据库密码
+  database: "neo4j"  # 数据库名（Neo4j 5 多库时填你的库名）
+  clear_before_import: false  # true=导入前删除所有 :LLMEntity（慎用）

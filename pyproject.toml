@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "knowledge-graph-extraction"
+version = "0.1.0"
+description = "PDF → OCR → 语料 → LLM 抽取 → Neo4j"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pymupdf>=1.24.0",
+    "rapidocr-onnxruntime>=1.3.0",
+    "pyyaml>=6.0",
+    "openai>=1.40.0",
+    "tqdm>=4.66.0",
+    "opencc-python-reimplemented>=0.1.7",
+    "neo4j>=5.14.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0"]
+
+[project.scripts]
+kgx-pipeline = "knowledge_graph_extraction.__main__:main"
+
+[tool.setuptools]
+package-dir = { "knowledge_graph_extraction" = "." }
+packages = [
+    "knowledge_graph_extraction",
+    "knowledge_graph_extraction.config",
+    "knowledge_graph_extraction.pipeline",
+    "knowledge_graph_extraction.scripts",
+]
