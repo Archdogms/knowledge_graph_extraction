@@ -13,3 +13,4 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
+debug_llm_last.txt
