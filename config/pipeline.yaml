@@ -54,7 +54,7 @@ corpus:
 llm:
   api_key: "sk-132d9016f2c24777af2771af2a835455"  # DashScope API Key
   base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"  # 兼容 OpenAI 的接口根 URL
-  qwen_model: "qwen3.6-plus"  # 模型名，以百炼控制台为准（兼容 OpenAI 接口）
+  qwen_model: "qwen3.5-plus"  # 模型名，以百炼控制台为准（兼容 OpenAI 接口）
   enable_thinking: false  # DashScope Qwen3：true=深度思考（慢）；false=关闭（推荐抽取，需显式传参）
   chunk_size: 800  # 每段最大字符数
   max_threads: 8  # 并发线程数（多文件并行）
@@ -82,5 +82,5 @@ neo4j:
   uri: "bolt://127.0.0.1:7687"  # Bolt 地址
   user: "neo4j"  # 数据库用户名
   password: "ms781125"  # 数据库密码
-  database: "neo4j"  # 数据库名（Neo4j 5 多库时填你的库名）
+  database: "comment_graph"  # 数据库名（Neo4j 5 多库时填你的库名）
   clear_before_import: false  # true=导入前删除所有 :LLMEntity（慎用）
